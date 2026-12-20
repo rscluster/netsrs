@@ -24,6 +24,11 @@ Public types live under `netsrs::model` and are re-exported at the crate root:
   `parse::iproute::iw::parse_iw_dev`
 - `parse::firewall::nft::parse_nft_ruleset`,
   `parse::firewall::iptables::parse_iptables_ruleset`
+- `parse::windows::json::Json` and the pure Windows parsers:
+  `interfaces::parse_interfaces`, `routes::parse_routes`,
+  `neighbors::parse_neighbors`, `sockets::{parse_sockets, parse_state}`,
+  `dns::parse_dns_config`, `traffic::parse_traffic`,
+  `firewall::parse_firewall` and `wireless::parse_wireless`
 
 ## Summary, report, rates
 

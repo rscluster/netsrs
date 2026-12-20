@@ -2,9 +2,14 @@
 
 ## Layout rules
 
-- Pure parsing lives under `src/parse/<source>/<concern>.rs`.
+- Pure parsing lives under `src/parse/<source>/<concern>.rs` (`procfs`, `etc`,
+  `iproute`, `firewall`, `windows`).
 - Platform-specific collection lives under `src/platform/<os>/`; each OS module
-  exposes the same collector functions.
+  exposes the same collector functions. Windows is split by concern
+  (`interfaces`, `routes`, `neighbors`, `sockets`, `dns`, `traffic`, `firewall`,
+  `wireless`) plus `command.rs` for the bounded PowerShell runner; Linux keeps
+  its existing per-concern files. `platform/mod.rs` selects the backend and
+  exposes the resolver source label used by review diagnostics.
 - Shared models live under `src/model/<concern>.rs`.
 - Rules live under `src/review/<concern>.rs`.
 - Active network calls live under `src/probe/` and `src/dns/`.

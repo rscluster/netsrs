@@ -56,10 +56,8 @@ pub fn check_hygiene(snapshot: &Snapshot) -> Vec<Diagnostic> {
         }
     }
     for neighbor in &snapshot.neighbors {
-        if matches!(
-            neighbor.state.as_str(),
-            "incomplete" | "failed" | "INCOMPLETE" | "FAILED"
-        ) {
+        let state = neighbor.state.to_ascii_lowercase();
+        if matches!(state.as_str(), "incomplete" | "failed") {
             diagnostics.push(diagnostic(
                 "NET-HYG-003",
                 Severity::Info,

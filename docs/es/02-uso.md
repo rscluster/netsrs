@@ -64,15 +64,26 @@ recolección de snapshot.
   `Snapshot.notes`; nunca entra en pánico cuando una fuente de plataforma no
   está disponible.
 - `collect_sockets(true)` resuelve `pid`/`process` de forma best-effort desde
-  `/proc/<pid>/fd`; sin privilegios esos campos quedan en `None` mientras la
+  `/proc/<pid>/fd` en Linux y desde los nombres de `Get-Process` en Windows; sin
+  privilegios o en procesos protegidos esos campos quedan en `None` mientras la
   lista de sockets se devuelve igual.
-- La recolección de firewall intenta comandos y archivos locales acotados; las
-  reglas ilegibles producen `readable = false` y una `note`, nunca escalada de
-  privilegios.
+- La recolección de firewall intenta comandos y archivos locales acotados en
+  Linux y `Get-NetFirewallProfile`/`Get-NetFirewallRule` en Windows; las reglas
+  ilegibles producen `readable = false` y una `note`, nunca escalada de
+  privilegios. Windows informa `backend = WindowsFirewall` (`windows-firewall`)
+  y mapea cada perfil a políticas inbound/outbound.
 - `probe` devuelve `success = false` cuando falla la resolución o fallan todos
   los intentos TCP. `dns_query` es una llamada de red explícita e informa el
   `rcode` DNS aun cuando no haya registros (por ejemplo NXDOMAIN).
-- Linux es la plataforma implementada; otros targets devuelven errores
-  explícitos de no soportado que el ensamblado de snapshot convierte en notas.
+- Linux y Windows 10+ son las plataformas implementadas; macOS y otros targets
+  devuelven errores explícitos de no soportado que el ensamblado de snapshot
+  convierte en notas.
+- Los recolectores de Windows ejecutan un proceso `powershell.exe` acotado y de
+  solo lectura por recolector, por lo que un snapshot completo tarda varios
+  segundos. Leen `%SystemRoot%\System32\drivers\etc\hosts` para los hosts. Los
+  estados de vecinos se normalizan a minúsculas y se omiten entradas sintéticas
+  multicast/broadcast. La señal wireless es el porcentaje de calidad de `netsh`
+  y SSID/canal dependen de los datos de adaptador/perfil o de etiquetas
+  reconocidas en inglés/español.
 - `WirelessLink.ssid` es dato crudo y los consumidores deben redactarlo por
   defecto.

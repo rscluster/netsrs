@@ -20,9 +20,9 @@ externas y prohíbe código unsafe.
 - `address`: versión de IP, CIDR, normalización de MAC y helpers hex de procfs.
 - `model`: interfaces, rutas, vecinos, sockets, DNS, tráfico, firewall,
   wireless, diagnósticos, alcance de revisión y snapshot.
-- `parse`: parsers puros de procfs, `/etc`, salida de `ip`/`iw` y texto de
-  firewall.
-- `platform`: recolectores por SO (`linux`, `macos`, `windows`, `unsupported`).
+- `parse`: parsers puros de procfs, `/etc`, salida de `ip`/`iw`, texto de
+  firewall y JSON de PowerShell de Windows.
+- `platform`: recolectores por SO (`linux/`, `windows/`, `macos/`, `unsupported`).
 - `review`: reglas de listeners, configuración e higiene.
 - `dns`: encode/decode DNS wire y consulta UDP acotada.
 - `probe`: resolución de host e intento TCP connect.
@@ -31,5 +31,9 @@ externas y prohíbe código unsafe.
 ## Política de plataformas
 
 Linux está implementado con procfs/sysfs, `/etc` y llamadas acotadas a `ip`,
-`iw`, `nft` e `iptables-save`. Otras plataformas exponen errores explícitos de
-no soportado para que los callers anoten y degraden con gracia.
+`iw`, `nft` e `iptables-save`. Windows 10+ está implementado con consultas
+acotadas y de solo lectura a `powershell.exe` sobre los cmdlets CIM de
+NetAdapter, NetTCPIP, DnsClient y NetSecurity (más
+`netsh wlan show interfaces` para detalles wireless) y parsea su JSON con
+parsers puros. macOS y otras plataformas exponen errores explícitos de no
+soportado para que los callers anoten y degraden con gracia.

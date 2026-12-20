@@ -48,3 +48,7 @@ pub fn firewall(_include_rules: bool) -> Result<FirewallStatus> {
 pub fn wireless() -> Result<Vec<WirelessLink>> {
     unsupported("wireless")
 }
+
+pub(crate) fn resolver_source() -> &'static str {
+    "system resolver configuration"
+}
