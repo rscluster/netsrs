@@ -12,7 +12,7 @@ rust-version = "1.97.0"
 readme = "README.md"
 keywords = ["network", "monitoring", "networking", "diagnostics", "procfs"]
 categories = ["network-programming", "command-line-utilities"]
-repository = "https://github.com/rscluster/netrs"
+repository = "https://github.com/rscluster/netsrs"
 
 [lib]
 name = "netsrs"

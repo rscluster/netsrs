@@ -8,7 +8,7 @@ summary/report builders, bounded TCP probes and a std-only DNS wire client.
 
 | Layer | Responsibility |
 | --- | --- |
-| `rscluster/netrs` | Models, parsers, platform collection, rules, probes, report schema |
+| `rscluster/netsrs` | Models, parsers, platform collection, rules, probes, report schema |
 | `xfetch-layers/net` | Layer protocol, CLI flags, progressive help, JSON/text rendering |
 
 `netsrs` never depends on xfetch or on the layer crate. It has no external

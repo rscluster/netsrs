@@ -1,7 +1,7 @@
 # netsrs
 
-[![CI](https://github.com/rscluster/netrs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rscluster/netrs/actions/workflows/ci.yml)
-[![Security](https://github.com/rscluster/netrs/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/rscluster/netrs/actions/workflows/security.yml)
+[![CI](https://github.com/rscluster/netsrs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rscluster/netsrs/actions/workflows/ci.yml)
+[![Security](https://github.com/rscluster/netsrs/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/rscluster/netsrs/actions/workflows/security.yml)
 [![Crates.io](https://img.shields.io/crates/v/netsrs.svg)](https://crates.io/crates/netsrs)
 [![docs.rs](https://docs.rs/netsrs/badge.svg)](https://docs.rs/netsrs)
 [![MSRV](https://img.shields.io/badge/MSRV-1.97.0-blue.svg)](https://www.rust-lang.org)

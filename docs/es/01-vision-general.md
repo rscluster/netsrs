@@ -9,7 +9,7 @@ reporte, sondeos TCP acotados y un cliente DNS wire sin dependencias.
 
 | Capa | Responsabilidad |
 | --- | --- |
-| `rscluster/netrs` | Modelos, parsers, recolección por plataforma, reglas, sondeos, esquema de reporte |
+| `rscluster/netsrs` | Modelos, parsers, recolección por plataforma, reglas, sondeos, esquema de reporte |
 | `xfetch-layers/net` | Protocolo de capa, flags CLI, ayuda gradual, render JSON/texto |
 
 `netsrs` nunca depende de xfetch ni del crate de la capa. No tiene dependencias
