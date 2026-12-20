@@ -62,7 +62,7 @@ pub fn check_config(snapshot: &Snapshot) -> Vec<Diagnostic> {
             Severity::Warning,
             "config",
             "no DNS resolvers configured".to_string(),
-            Some("/etc/resolv.conf".to_string()),
+            Some(crate::platform::resolver_source().to_string()),
         ));
     }
     for interface in &snapshot.interfaces {

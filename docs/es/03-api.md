@@ -24,6 +24,11 @@ crate: `Interface`, `InterfaceKind`, `Cidr`, `IpVersion`, `Route`, `Neighbor`,
   `parse::iproute::iw::parse_iw_dev`
 - `parse::firewall::nft::parse_nft_ruleset`,
   `parse::firewall::iptables::parse_iptables_ruleset`
+- `parse::windows::json::Json` y los parsers puros de Windows:
+  `interfaces::parse_interfaces`, `routes::parse_routes`,
+  `neighbors::parse_neighbors`, `sockets::{parse_sockets, parse_state}`,
+  `dns::parse_dns_config`, `traffic::parse_traffic`,
+  `firewall::parse_firewall` y `wireless::parse_wireless`
 
 ## Resumen, reporte y tasas
 

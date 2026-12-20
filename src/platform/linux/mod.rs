@@ -21,3 +21,7 @@ pub(crate) use routes::routes;
 pub(crate) use sockets::sockets;
 pub(crate) use traffic::traffic;
 pub(crate) use wireless::wireless;
+
+pub(crate) fn resolver_source() -> &'static str {
+    "/etc/resolv.conf"
+}

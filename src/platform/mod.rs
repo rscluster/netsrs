@@ -60,3 +60,8 @@ pub fn collect_firewall(include_rules: bool) -> Result<FirewallStatus> {
 pub fn collect_wireless() -> Result<Vec<WirelessLink>> {
     imp::wireless()
 }
+
+/// Human-readable source of the resolver configuration for review findings.
+pub(crate) fn resolver_source() -> &'static str {
+    imp::resolver_source()
+}

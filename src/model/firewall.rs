@@ -9,6 +9,7 @@ pub enum FirewallBackend {
     Iptables,
     Ufw,
     Firewalld,
+    WindowsFirewall,
 }
 
 impl FirewallBackend {
@@ -19,6 +20,7 @@ impl FirewallBackend {
             Self::Iptables => "iptables",
             Self::Ufw => "ufw",
             Self::Firewalld => "firewalld",
+            Self::WindowsFirewall => "windows-firewall",
         }
     }
 }

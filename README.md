@@ -17,10 +17,14 @@ the `xfetch-layers/net` layer and reusable outside xfetch.
   and versioned snapshots.
 - Pure parsers under `netsrs::parse` for procfs (`/proc/net/*`), sysfs helpers,
   `/etc/resolv.conf`, `/etc/hosts`, `ip -o`, `iw dev`, nftables and iptables
-  text, with unit-tested fixtures.
+  text, plus PowerShell JSON output from the Windows collectors, with
+  unit-tested fixtures.
 - Platform collectors under `netsrs::platform`, separated by target OS. Linux
-  is implemented; macOS, Windows and other targets expose explicit unsupported
-  errors so snapshots degrade with notes instead of panicking.
+  uses procfs/sysfs, `/etc` and bounded `ip`/`iw`/`nft`/`iptables-save` calls.
+  Windows 10+ uses bounded, read-only PowerShell queries to the NetAdapter,
+  NetTCPIP, DnsClient and NetSecurity CIM cmdlets. macOS and other targets
+  expose explicit unsupported errors so snapshots degrade with notes instead of
+  panicking.
 - Review engine under `netsrs::review` with listener, configuration and hygiene
   rules producing structured diagnostics.
 - Opt-in active probes: host resolution, bounded TCP connect and a std-only DNS
@@ -64,17 +68,22 @@ src/platform/
 ├── mod.rs        target selector and shared collector surface
 ├── linux/        procfs, sysfs, /etc and bounded ip/iw/nft/iptables helpers
 ├── macos/        explicit unsupported collectors for now
-└── windows/      explicit unsupported collectors for now
+├── windows/      PowerShell/CIM collectors split by domain + command.rs
+└── unsupported.rs
 ```
 
-Collectors return `Result`; snapshots collect section errors as notes. Linux is
-the primary supported platform.
+Collectors return `Result`; snapshots collect section errors as notes. Linux
+and Windows are the implemented platforms; macOS and other targets expose
+explicit unsupported errors.
 
 ## Security notes
 
-- Linux collectors are read-only and local by default.
+- Linux and Windows collectors are read-only and local by default.
 - Subprocesses are bounded by timeout and output size; paths and formats are
-  parsed without shell evaluation.
+  parsed without shell evaluation. Windows collectors spawn `powershell.exe`
+  with `-NoLogo -NoProfile -NonInteractive` and `CREATE_NO_WINDOW` using only
+  static scripts defined in the crate; no environment or caller data is
+  interpolated into them.
 - Active probes (`probe`, `dns::query`) are explicit calls and never run from
   snapshot collection.
 - `WirelessLink.ssid` is returned as data; callers are responsible for
@@ -93,18 +102,30 @@ the primary supported platform.
 
 ## Notes and limitations
 
-- Linux is the implemented platform. On macOS, Windows and unsupported targets
-  collectors return explicit unsupported errors; `collect_snapshot` records
-  them in `Snapshot.notes` instead of panicking.
+- Linux and Windows 10+ are implemented platforms. On macOS and unsupported
+  targets collectors return explicit unsupported errors; `collect_snapshot`
+  records them in `Snapshot.notes` instead of panicking.
 - Linux collection prefers procfs/sysfs and uses bounded `ip`, `iw`, `nft` and
   `iptables-save` calls when available. Missing tools or unreadable files
   degrade to notes or partial data.
+- Windows collection queries the NetAdapter, NetTCPIP, DnsClient and
+  NetSecurity CIM cmdlets through bounded PowerShell processes and reads the
+  hosts file from `%SystemRoot%\System32\drivers\etc\hosts`. Each collector
+  starts its own PowerShell process, so full snapshots take several seconds;
+  missing cmdlets or unreadable data degrade to errors or empty sections.
+  Windows neighbor states are lowercased to match the Linux vocabulary and
+  synthetic multicast/broadcast entries are skipped. Wireless signal values
+  are the `netsh` link-quality percentage (not dBm) and only expose SSID/channel
+  when the adapter/profile data or the English/Spanish `netsh` labels are
+  recognized.
 - `collect_sockets(true)` is best effort: reading `/proc/<pid>/fd` may be denied
-  without privileges, so `pid` and `process` can be `None` while the socket
-  list is still returned.
+  without privileges and `Get-Process` may skip protected Windows processes, so
+  `pid` and `process` can be `None` while the socket list is still returned.
 - Firewall rules often require privileges (`nft list ruleset`,
-  `iptables-save`). When no backend is readable the status reports
-  `readable = false`, `backend = Unknown` when undetectable and a `note`; the
+  `iptables-save`, some `Get-NetFirewallRule` properties). When no backend is
+  readable the status reports `readable = false`, `backend = Unknown` when
+  undetectable and a `note`; Windows uses `backend = WindowsFirewall`
+  (`windows-firewall`) with per-profile inbound/outbound default policies; the
   library never escalates privileges.
 - `probe` and `dns::query` are explicit active network calls; snapshot
   collection never invokes them. `probe` reports `success = false` when all TCP

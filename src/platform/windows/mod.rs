@@ -1,50 +1,28 @@
 // Copyright (C) 2026 x@xscriptor.com
 // SPDX-License-Identifier: GPL-3.0-only
 
-use crate::error::{NetError, Result};
-use crate::model::{
-    DnsConfig, FirewallStatus, HostEntry, Interface, Neighbor, Route, SocketEntry, TrafficCounter,
-    WirelessLink,
-};
+//! Windows collectors backed by bounded, read-only PowerShell queries to the
+//! NetAdapter, NetTCPIP, DnsClient and NetSecurity CIM cmdlets.
 
-fn unsupported<T>(feature: &str) -> Result<T> {
-    Err(NetError::new(format!(
-        "{feature} is not implemented on this platform"
-    )))
-}
+pub mod command;
+pub mod dns;
+pub mod firewall;
+pub mod interfaces;
+pub mod neighbors;
+pub mod routes;
+pub mod sockets;
+pub mod traffic;
+pub mod wireless;
 
-pub fn interfaces() -> Result<Vec<Interface>> {
-    unsupported("interfaces")
-}
+pub(crate) use dns::{dns, hosts};
+pub(crate) use firewall::firewall;
+pub(crate) use interfaces::interfaces;
+pub(crate) use neighbors::neighbors;
+pub(crate) use routes::routes;
+pub(crate) use sockets::sockets;
+pub(crate) use traffic::traffic;
+pub(crate) use wireless::wireless;
 
-pub fn routes() -> Result<Vec<Route>> {
-    unsupported("routes")
-}
-
-pub fn neighbors() -> Result<Vec<Neighbor>> {
-    unsupported("neighbors")
-}
-
-pub fn sockets(_include_processes: bool) -> Result<Vec<SocketEntry>> {
-    unsupported("sockets")
-}
-
-pub fn dns() -> Result<DnsConfig> {
-    unsupported("dns")
-}
-
-pub fn hosts() -> Result<Vec<HostEntry>> {
-    unsupported("hosts")
-}
-
-pub fn traffic() -> Result<Vec<TrafficCounter>> {
-    unsupported("traffic")
-}
-
-pub fn firewall(_include_rules: bool) -> Result<FirewallStatus> {
-    unsupported("firewall")
-}
-
-pub fn wireless() -> Result<Vec<WirelessLink>> {
-    unsupported("wireless")
+pub(crate) fn resolver_source() -> &'static str {
+    "Get-DnsClientServerAddress"
 }
