@@ -29,6 +29,17 @@ crate: `Interface`, `InterfaceKind`, `Cidr`, `IpVersion`, `Route`, `Neighbor`,
   `neighbors::parse_neighbors`, `sockets::{parse_sockets, parse_state}`,
   `dns::parse_dns_config`, `traffic::parse_traffic`,
   `firewall::parse_firewall` y `wireless::parse_wireless`
+- Parsers de macOS bajo `parse::macos`:
+  `interfaces::{parse_ifconfig, parse_hardware_ports, apply_hardware_ports, is_wireless_port}`,
+  `routes::parse_routes`, `neighbors::{parse_arp_an, parse_ndp_an, parse_neighbors}`,
+  `sockets::{parse_sockets, parse_state}`, `dns::parse_scutil_dns`,
+  `traffic::{parse_netstat_ib, parse_link_indices}`,
+  `firewall::{parse_application_firewall, parse_global_state, parse_stealth, parse_apps, parse_pf_info, parse_pf_ruleset}`
+  y `wireless::{parse_ipconfig_summary, is_wifi_summary, parse_airport_network}`
+
+Valores de `FirewallBackend`: `Unknown`, `Nftables`, `Iptables`, `Ufw`,
+`Firewalld`, `WindowsFirewall` (`windows-firewall`) y `MacosFirewall`
+(`macos-firewall`).
 
 ## Resumen, reporte y tasas
 

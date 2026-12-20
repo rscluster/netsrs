@@ -29,6 +29,17 @@ Public types live under `netsrs::model` and are re-exported at the crate root:
   `neighbors::parse_neighbors`, `sockets::{parse_sockets, parse_state}`,
   `dns::parse_dns_config`, `traffic::parse_traffic`,
   `firewall::parse_firewall` and `wireless::parse_wireless`
+- macOS parsers under `parse::macos`:
+  `interfaces::{parse_ifconfig, parse_hardware_ports, apply_hardware_ports, is_wireless_port}`,
+  `routes::parse_routes`, `neighbors::{parse_arp_an, parse_ndp_an, parse_neighbors}`,
+  `sockets::{parse_sockets, parse_state}`, `dns::parse_scutil_dns`,
+  `traffic::{parse_netstat_ib, parse_link_indices}`,
+  `firewall::{parse_application_firewall, parse_global_state, parse_stealth, parse_apps, parse_pf_info, parse_pf_ruleset}`
+  and `wireless::{parse_ipconfig_summary, is_wifi_summary, parse_airport_network}`
+
+`FirewallBackend` values: `Unknown`, `Nftables`, `Iptables`, `Ufw`, `Firewalld`,
+`WindowsFirewall` (`windows-firewall`) and `MacosFirewall`
+(`macos-firewall`).
 
 ## Summary, report, rates
 

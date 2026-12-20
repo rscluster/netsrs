@@ -3,14 +3,16 @@
 ## Reglas de layout
 
 - El parseo puro vive bajo `src/parse/<fuente>/<concern>.rs` (`procfs`, `etc`,
-  `iproute`, `firewall`, `windows`).
+  `iproute`, `firewall`, `windows`, `macos`).
 - La recolección por plataforma vive bajo `src/platform/<os>/`; cada módulo de
-  SO expone las mismas funciones de recolección. Windows está dividido por
-  dominio (`interfaces`, `routes`, `neighbors`, `sockets`, `dns`, `traffic`,
-  `firewall`, `wireless`) más `command.rs` para el ejecutor acotado de
-  PowerShell; Linux conserva sus archivos por dominio. `platform/mod.rs`
-  selecciona el backend y expone la etiqueta de origen de resolvers usada por
-  los diagnósticos de revisión.
+  SO expone las mismas funciones de recolección. Windows y macOS están
+  divididos por dominio (`interfaces`, `routes`, `neighbors`, `sockets`, `dns`,
+  `traffic`, `firewall`, `wireless`) más `command.rs` para el ejecutor acotado
+  de subprocesos; macOS además tiene `fsutil.rs` para lecturas acotadas de
+  `/etc`. Linux conserva sus archivos por dominio. `platform/mod.rs` selecciona
+  el backend y expone la etiqueta de origen de resolvers usada por los
+  diagnósticos de revisión (`/etc/resolv.conf` en Linux,
+  `Get-DnsClientServerAddress` en Windows, `scutil --dns` en macOS).
 - Los modelos compartidos viven bajo `src/model/<concern>.rs`.
 - Las reglas viven bajo `src/review/<concern>.rs`.
 - Las llamadas de red activas viven bajo `src/probe/` y `src/dns/`.

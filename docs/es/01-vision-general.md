@@ -21,7 +21,9 @@ externas y prohíbe código unsafe.
 - `model`: interfaces, rutas, vecinos, sockets, DNS, tráfico, firewall,
   wireless, diagnósticos, alcance de revisión y snapshot.
 - `parse`: parsers puros de procfs, `/etc`, salida de `ip`/`iw`, texto de
-  firewall y JSON de PowerShell de Windows.
+  firewall, JSON de PowerShell de Windows y texto de utilidades de macOS
+  (`ifconfig`, `netstat`, `scutil`, `arp`, `ndp`, `pfctl`, `socketfilterfw`,
+  `ipconfig`).
 - `platform`: recolectores por SO (`linux/`, `windows/`, `macos/`, `unsupported`).
 - `review`: reglas de listeners, configuración e higiene.
 - `dns`: encode/decode DNS wire y consulta UDP acotada.
@@ -35,5 +37,9 @@ Linux está implementado con procfs/sysfs, `/etc` y llamadas acotadas a `ip`,
 acotadas y de solo lectura a `powershell.exe` sobre los cmdlets CIM de
 NetAdapter, NetTCPIP, DnsClient y NetSecurity (más
 `netsh wlan show interfaces` para detalles wireless) y parsea su JSON con
-parsers puros. macOS y otras plataformas exponen errores explícitos de no
-soportado para que los callers anoten y degraden con gracia.
+parsers puros. macOS está implementado con llamadas acotadas y de solo lectura
+a `ifconfig`, `netstat`, `scutil`, `arp`, `ndp`, `networksetup`, `ipconfig`,
+`pfctl` y `socketfilterfw`, más `/etc/hosts` y un respaldo DNS en
+`/etc/resolv.conf`, parseados por parsers puros bajo `src/parse/macos/`. Otras
+plataformas exponen errores explícitos de no soportado para que los callers
+anoten y degraden con gracia.
