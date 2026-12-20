@@ -10,6 +10,7 @@ pub enum FirewallBackend {
     Ufw,
     Firewalld,
     WindowsFirewall,
+    MacosFirewall,
 }
 
 impl FirewallBackend {
@@ -21,6 +22,7 @@ impl FirewallBackend {
             Self::Ufw => "ufw",
             Self::Firewalld => "firewalld",
             Self::WindowsFirewall => "windows-firewall",
+            Self::MacosFirewall => "macos-firewall",
         }
     }
 }

@@ -6,6 +6,21 @@ All notable changes to `netsrs` are documented in this file.
 
 ### Added
 
+- macOS platform backend under `src/platform/macos/` split by concern
+  (`interfaces`, `routes`, `neighbors`, `sockets`, `dns`, `traffic`, `firewall`,
+  `wireless`, plus `command.rs` for the bounded utility runner and `fsutil.rs`
+  for bounded `/etc` reads): read-only calls to `ifconfig`,
+  `networksetup -listallhardwareports`, `netstat` (routes, link counters and
+  TCP/UDP sockets with `process:pid`), `arp -an`, `ndp -an`, `scutil --dns`,
+  `ipconfig getsummary`, `pfctl` and `socketfilterfw`, plus `/etc/hosts` and a
+  `/etc/resolv.conf` DNS fallback.
+- Pure macOS parsers under `src/parse/macos/` (`interfaces`, `routes`,
+  `neighbors`, `sockets`, `dns`, `traffic`, `firewall`, `wireless`) with
+  cross-platform unit tests.
+- `FirewallBackend::MacosFirewall` (`macos-firewall`) for macOS Application
+  Firewall global/stealth state and app rules, extended with PF policies and
+  rules when `pfctl` is readable.
+- Live macOS collector test under `tests/macos.rs`.
 - Windows 10+ platform backend under `src/platform/windows/` split by concern
   (`interfaces`, `routes`, `neighbors`, `sockets`, `dns`, `traffic`, `firewall`,
   `wireless`, plus `command.rs`): bounded, read-only PowerShell queries to the
@@ -21,7 +36,10 @@ All notable changes to `netsrs` are documented in this file.
 ### Changed
 
 - Review diagnostics use a platform-provided resolver source label instead of
-  hardcoding `/etc/resolv.conf`; neighbor state matching is case-insensitive.
+  hardcoding `/etc/resolv.conf` (`scutil --dns` on macOS); neighbor state
+  matching is case-insensitive.
+- README and English/Spanish documentation describe Linux, Windows and macOS as
+  implemented platforms; only other targets return unsupported errors.
 
 ## [0.1.0] - 2026-12-20
 

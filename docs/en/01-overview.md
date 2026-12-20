@@ -19,8 +19,9 @@ crate dependencies and forbids unsafe code.
 - `address`: IP version, CIDR, MAC normalization and procfs hex helpers.
 - `model`: interfaces, routes, neighbors, sockets, DNS, traffic, firewall,
   wireless, diagnostics, review scope and snapshot.
-- `parse`: pure parsers for procfs, `/etc`, `ip`/`iw` output, firewall text and
-  Windows PowerShell JSON.
+- `parse`: pure parsers for procfs, `/etc`, `ip`/`iw` output, firewall text,
+  Windows PowerShell JSON and macOS utility text (`ifconfig`, `netstat`,
+  `scutil`, `arp`, `ndp`, `pfctl`, `socketfilterfw`, `ipconfig`).
 - `platform`: per-OS collectors (`linux/`, `windows/`, `macos/`, `unsupported`).
 - `review`: listener, configuration and hygiene rules.
 - `dns`: DNS wire encode/decode and bounded UDP query.
@@ -33,5 +34,8 @@ Linux is implemented with procfs/sysfs, `/etc` and bounded calls to `ip`, `iw`,
 `nft` and `iptables-save`. Windows 10+ is implemented with bounded, read-only
 `powershell.exe` queries to the NetAdapter, NetTCPIP, DnsClient and NetSecurity
 CIM cmdlets (plus `netsh wlan show interfaces` for wireless details) and parses
-their JSON with pure parsers. macOS and other targets expose explicit
-unsupported errors so callers collect notes and degrade gracefully.
+their JSON with pure parsers. macOS is implemented with bounded, read-only calls
+to `ifconfig`, `netstat`, `scutil`, `arp`, `ndp`, `networksetup`, `ipconfig`,
+`pfctl` and `socketfilterfw`, plus `/etc/hosts` and a `/etc/resolv.conf` DNS
+fallback, parsed by pure parsers under `src/parse/macos/`. Other targets expose
+explicit unsupported errors so callers collect notes and degrade gracefully.
