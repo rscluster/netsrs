@@ -1,0 +1,21 @@
+# Copyright (C) 2026 x@xscriptor.com
+# SPDX-License-Identifier: GPL-3.0-only
+
+[package]
+name = "netsrs"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+authors = ["xscriptor <x@xscriptor.com>"]
+description = "Local network monitoring, inspection and review logic for xfetch layers"
+rust-version = "1.97.0"
+readme = "README.md"
+keywords = ["network", "monitoring", "networking", "diagnostics", "procfs"]
+categories = ["network-programming", "command-line-utilities"]
+repository = "https://github.com/rscluster/netrs"
+
+[lib]
+name = "netsrs"
+path = "src/lib.rs"
+
+[dependencies]
