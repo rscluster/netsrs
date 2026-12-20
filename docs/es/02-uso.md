@@ -69,11 +69,11 @@ recolección de snapshot.
   en procesos protegidos esos campos quedan en `None` mientras la lista de
   sockets se devuelve igual.
 - La recolección de firewall intenta comandos y archivos locales acotados en
-  Linux, `Get-NetFirewallProfile`/`Get-NetFirewallRule` en Windows y
-  `socketfilterfw` más `pfctl` en macOS; las reglas ilegibles producen
-  `readable = false` y una `note`, nunca escalada de privilegios. Windows
-  informa `backend = WindowsFirewall` (`windows-firewall`) y mapea cada perfil
-  a políticas inbound/outbound. macOS informa `backend = MacosFirewall`
+  Linux, `INetFwPolicy2` vía COM en Windows y `socketfilterfw` más `pfctl` en
+  macOS; las reglas ilegibles producen `readable = false` y una `note`, nunca
+  escalada de privilegios. Windows informa `backend = WindowsFirewall`
+  (`windows-firewall`) y mapea cada perfil a políticas inbound/outbound. macOS
+  informa `backend = MacosFirewall`
   (`macos-firewall`) con políticas global/stealth y reglas de aplicaciones del
   Application Firewall, ampliadas con políticas y reglas PF cuando `pfctl` es
   legible.
@@ -83,13 +83,13 @@ recolección de snapshot.
 - Linux, Windows 10+ y macOS son las plataformas implementadas; otros targets
   devuelven errores explícitos de no soportado que el ensamblado de snapshot
   convierte en notas.
-- Los recolectores de Windows ejecutan un proceso `powershell.exe` acotado y de
-  solo lectura por recolector, por lo que un snapshot completo tarda varios
-  segundos. Leen `%SystemRoot%\System32\drivers\etc\hosts` para los hosts. Los
-  estados de vecinos se normalizan a minúsculas y se omiten entradas sintéticas
-  multicast/broadcast. La señal wireless es el porcentaje de calidad de `netsh`
-  y SSID/canal dependen de los datos de adaptador/perfil o de etiquetas
-  reconocidas en inglés/español.
+- Los recolectores de Windows llaman a APIs nativas Win32 (IP Helper, WLAN,
+  firewall por COM, Toolhelp y el registro) a través de `platform/windows/ffi`;
+  no lanzan comandos externos, por lo que los snapshots tardan milisegundos.
+  Leen `%SystemRoot%\System32\drivers\etc\hosts` para los hosts. Los estados de
+  vecinos se normalizan a minúsculas y se omiten entradas sintéticas
+  multicast/broadcast. La señal wireless es el porcentaje de calidad de la API
+  WLAN; SSID y canal salen de `WlanQueryInterface` cuando hay conexión.
 - La recolección de macOS ejecuta utilidades de sistema acotadas y de solo
   lectura por ruta absoluta (`ifconfig`, `netstat`, `scutil`, `arp`, `ndp`,
   `networksetup`, `ipconfig`, `pfctl`, `socketfilterfw`) y lee `/etc/hosts` con

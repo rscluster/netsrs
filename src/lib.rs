@@ -6,7 +6,7 @@
 //! The crate provides shared models, pure parsers, platform collectors,
 //! rule-based review, local report building and opt-in probes. Callers own
 //! CLI parsing and presentation.
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
 pub mod address;
 pub mod dns;

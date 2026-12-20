@@ -17,23 +17,24 @@ the `xfetch-layers/net` layer and reusable outside xfetch.
   and versioned snapshots.
 - Pure parsers under `netsrs::parse` for procfs (`/proc/net/*`), sysfs helpers,
   `/etc/resolv.conf`, `/etc/hosts`, `ip -o`, `iw dev`, nftables and iptables
-  text, PowerShell JSON output from the Windows collectors and macOS utility
-  text (`ifconfig`, `netstat`, `scutil`, `arp`, `ndp`, `pfctl`,
-  `socketfilterfw`, `ipconfig`), with unit-tested fixtures.
+  text, Windows JSON fixtures (`parse::windows`) and macOS utility text
+  (`ifconfig`, `netstat`, `scutil`, `arp`, `ndp`, `pfctl`, `socketfilterfw`,
+  `ipconfig`), with unit-tested fixtures.
 - Platform collectors under `netsrs::platform`, separated by target OS. Linux
   uses procfs/sysfs, `/etc` and bounded `ip`/`iw`/`nft`/`iptables-save` calls.
-  Windows 10+ uses bounded, read-only PowerShell queries to the NetAdapter,
-  NetTCPIP, DnsClient and NetSecurity CIM cmdlets. macOS uses bounded, read-only
-  system utilities (`ifconfig`, `netstat`, `scutil`, `arp`, `ndp`,
-  `networksetup`, `ipconfig`, `pfctl` and `socketfilterfw`) and `/etc` files.
-  Other targets expose explicit unsupported errors so snapshots degrade with
-  notes instead of panicking.
+  Windows 10+ calls native Win32 APIs (IP Helper, WLAN, COM firewall and
+  Toolhelp) through the isolated `platform/windows/ffi` module. macOS uses
+  bounded, read-only system utilities (`ifconfig`, `netstat`, `scutil`, `arp`,
+  `ndp`, `networksetup`, `ipconfig`, `pfctl` and `socketfilterfw`) and `/etc`
+  files. Other targets expose explicit unsupported errors so snapshots degrade
+  with notes instead of panicking.
 - Review engine under `netsrs::review` with listener, configuration and hygiene
   rules producing structured diagnostics.
 - Opt-in active probes: host resolution, bounded TCP connect and a std-only DNS
   wire client supporting A, AAAA, CNAME, MX, NS, PTR and TXT.
 - Summary and versioned report helpers (`schema_version: 1`).
-- No external dependencies and `#![forbid(unsafe_code)]`.
+- No external dependencies. `unsafe` is denied crate-wide and allowed only
+  inside `src/platform/windows/ffi/` for the native Win32 bindings.
 
 ## Installation
 
@@ -72,7 +73,7 @@ src/platform/
 ├── linux/        procfs, sysfs, /etc and bounded ip/iw/nft/iptables helpers
 ├── macos/        ifconfig/netstat/scutil/arp/ndp/pfctl/socketfilterfw collectors
 │                 split by domain + command.rs/fsutil.rs
-├── windows/      PowerShell/CIM collectors split by domain + command.rs
+├── windows/      native Win32 collectors split by domain + ffi/ bindings
 └── unsupported.rs
 ```
 
@@ -84,12 +85,13 @@ unsupported errors.
 
 - Linux, Windows and macOS collectors are read-only and local by default.
 - Subprocesses are bounded by timeout and output size; paths and formats are
-  parsed without shell evaluation. Windows collectors spawn `powershell.exe`
-  with `-NoLogo -NoProfile -NonInteractive` and `CREATE_NO_WINDOW` using only
-  static scripts defined in the crate; no environment or caller data is
-  interpolated into them. macOS collectors spawn system utilities by absolute
-  path with static argument arrays and no shell; caller data is never passed to
-  them.
+  parsed without shell evaluation. Windows collectors call Win32 APIs directly
+  (`iphlpapi`, `wlanapi`, `ole32`/`oleaut32`, `advapi32`, `kernel32`) through
+  safe wrappers in `platform/windows/ffi/`; the bindings keep `unsafe` isolated
+  in that module and free API buffers, COM objects and handles on drop. No
+  shell or PowerShell process is spawned. macOS collectors spawn system
+  utilities by absolute path with static argument arrays and no shell; caller
+  data is never passed to them.
 - Active probes (`probe`, `dns::query`) are explicit calls and never run from
   snapshot collection.
 - `WirelessLink.ssid` is returned as data; callers are responsible for
@@ -114,16 +116,18 @@ unsupported errors.
 - Linux collection prefers procfs/sysfs and uses bounded `ip`, `iw`, `nft` and
   `iptables-save` calls when available. Missing tools or unreadable files
   degrade to notes or partial data.
-- Windows collection queries the NetAdapter, NetTCPIP, DnsClient and
-  NetSecurity CIM cmdlets through bounded PowerShell processes and reads the
-  hosts file from `%SystemRoot%\System32\drivers\etc\hosts`. Each collector
-  starts its own PowerShell process, so full snapshots take several seconds;
-  missing cmdlets or unreadable data degrade to errors or empty sections.
-  Windows neighbor states are lowercased to match the Linux vocabulary and
-  synthetic multicast/broadcast entries are skipped. Wireless signal values
-  are the `netsh` link-quality percentage (not dBm) and only expose SSID/channel
-  when the adapter/profile data or the English/Spanish `netsh` labels are
-  recognized.
+- Windows collection uses native Win32 APIs: `GetAdaptersAddresses` for
+  interfaces, DNS servers and suffixes, `GetIpForwardTable2` and
+  `GetIpInterfaceEntry` for routes and combined metrics, `GetIpNetTable2` for
+  neighbors, `GetExtendedTcpTable`/`GetExtendedUdpTable` plus a Toolhelp
+  snapshot for sockets and process names, `GetIfTable2` for traffic counters,
+  `INetFwPolicy2` via COM for firewall profiles/rules and the WLAN API for
+  wireless links. It also reads the hosts file from
+  `%SystemRoot%\System32\drivers\etc\hosts`. Missing data or API failures
+  degrade to errors or empty sections. Windows neighbor states are lowercased
+  to match the Linux vocabulary and synthetic multicast/broadcast entries are
+  skipped. Wireless signal values are the WLAN link-quality percentage (not
+  dBm); SSID and channel come from `WlanQueryInterface` when connected.
 - macOS collection uses `ifconfig -a`, `networksetup -listallhardwareports`,
   `netstat -rn -f inet|inet6`, `netstat -inb`, `netstat -anv -p tcp|udp`,
   `arp -an`, `ndp -an`, `scutil --dns`, `networksetup`/`ipconfig getsummary`
@@ -146,17 +150,18 @@ unsupported errors.
   `collect_firewall(false)` keeps `rule_count` and omits `rules`;
   `collect_firewall(true)` fills `rules`.
 - `collect_sockets(true)` is best effort: reading `/proc/<pid>/fd` may be denied
-  without privileges, `Get-Process` may skip protected Windows processes and the
-  macOS `netstat -anv` `process:pid` column may omit some rows, so `pid` and
-  `process` can be `None` while the socket list is still returned.
+  without privileges, the Windows Toolhelp process snapshot may omit protected
+  processes and the macOS `netstat -anv` `process:pid` column may omit some
+  rows, so `pid` and `process` can be `None` while the socket list is still
+  returned.
 - Firewall rules often require privileges (`nft list ruleset`,
-  `iptables-save`, some `Get-NetFirewallRule` properties). When no backend is
+  `iptables-save`, some `INetFwPolicy2` rule properties). When no backend is
   readable the status reports `readable = false`, `backend = Unknown` when
   undetectable and a `note`; Windows uses `backend = WindowsFirewall`
-  (`windows-firewall`) with per-profile inbound/outbound default policies;
-  macOS uses `backend = MacosFirewall` (`macos-firewall`) with Application
-  Firewall state and PF rules when readable; the library never escalates
-  privileges.
+  (`windows-firewall`) with per-profile inbound/outbound default policies from
+  `INetFwPolicy2`; macOS uses `backend = MacosFirewall` (`macos-firewall`) with
+  Application Firewall state and PF rules when readable; the library never
+  escalates privileges.
 - `probe` and `dns::query` are explicit active network calls; snapshot
   collection never invokes them. `probe` reports `success = false` when all TCP
   attempts fail. `dns::query` returns the response rcode and may contain zero

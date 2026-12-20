@@ -1,7 +1,8 @@
 // Copyright (C) 2026 x@xscriptor.com
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Pure parsers for the JSON emitted by Windows PowerShell collectors.
+//! Pure parsers for the JSON fixture format historically emitted by the
+//! Windows PowerShell collectors (kept as public pure-parsing utilities).
 
 pub mod dns;
 pub mod firewall;
