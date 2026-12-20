@@ -13,7 +13,8 @@ reporte, sondeos TCP acotados y un cliente DNS wire sin dependencias.
 | `xfetch-layers/net` | Protocolo de capa, flags CLI, ayuda gradual, render JSON/texto |
 
 `netsrs` nunca depende de xfetch ni del crate de la capa. No tiene dependencias
-externas y prohíbe código unsafe.
+externas y deniega código unsafe fuera del módulo aislado
+`platform/windows/ffi`.
 
 ## Mapa de módulos
 
@@ -21,7 +22,7 @@ externas y prohíbe código unsafe.
 - `model`: interfaces, rutas, vecinos, sockets, DNS, tráfico, firewall,
   wireless, diagnósticos, alcance de revisión y snapshot.
 - `parse`: parsers puros de procfs, `/etc`, salida de `ip`/`iw`, texto de
-  firewall, JSON de PowerShell de Windows y texto de utilidades de macOS
+  firewall, fixtures JSON de Windows y texto de utilidades de macOS
   (`ifconfig`, `netstat`, `scutil`, `arp`, `ndp`, `pfctl`, `socketfilterfw`,
   `ipconfig`).
 - `platform`: recolectores por SO (`linux/`, `windows/`, `macos/`, `unsupported`).
@@ -33,11 +34,13 @@ externas y prohíbe código unsafe.
 ## Política de plataformas
 
 Linux está implementado con procfs/sysfs, `/etc` y llamadas acotadas a `ip`,
-`iw`, `nft` e `iptables-save`. Windows 10+ está implementado con consultas
-acotadas y de solo lectura a `powershell.exe` sobre los cmdlets CIM de
-NetAdapter, NetTCPIP, DnsClient y NetSecurity (más
-`netsh wlan show interfaces` para detalles wireless) y parsea su JSON con
-parsers puros. macOS está implementado con llamadas acotadas y de solo lectura
+`iw`, `nft` e `iptables-save`. Windows 10+ está implementado con llamadas
+directas a APIs Win32 a través del módulo aislado `platform/windows/ffi`:
+IP Helper (`GetAdaptersAddresses`, `GetIpForwardTable2`, `GetIpNetTable2`,
+`GetExtendedTcpTable`, `GetExtendedUdpTable`, `GetIfTable2`), WLAN
+(`WlanOpenHandle`, `WlanEnumInterfaces`, `WlanQueryInterface`), COM
+(`INetFwPolicy2`), snapshots de procesos con Toolhelp y el registro para sufijos
+de búsqueda DNS. macOS está implementado con llamadas acotadas y de solo lectura
 a `ifconfig`, `netstat`, `scutil`, `arp`, `ndp`, `networksetup`, `ipconfig`,
 `pfctl` y `socketfilterfw`, más `/etc/hosts` y un respaldo DNS en
 `/etc/resolv.conf`, parseados por parsers puros bajo `src/parse/macos/`. Otras

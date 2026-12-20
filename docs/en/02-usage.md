@@ -68,11 +68,11 @@ collection.
   protected processes those fields stay `None` while the socket list is still
   returned.
 - Firewall collection tries bounded local commands and files on Linux,
-  `Get-NetFirewallProfile`/`Get-NetFirewallRule` on Windows and
-  `socketfilterfw` plus `pfctl` on macOS; unreadable rules produce
-  `readable = false` and a `note`, never privilege escalation. Windows reports
-  `backend = WindowsFirewall` (`windows-firewall`) and maps each profile to
-  inbound/outbound policies. macOS reports `backend = MacosFirewall`
+  `INetFwPolicy2` via COM on Windows and `socketfilterfw` plus `pfctl` on
+  macOS; unreadable rules produce `readable = false` and a `note`, never
+  privilege escalation. Windows reports `backend = WindowsFirewall`
+  (`windows-firewall`) and maps each profile to inbound/outbound policies.
+  macOS reports `backend = MacosFirewall`
   (`macos-firewall`) with Application Firewall global/stealth policies and app
   rules, extended with PF policies and rules when `pfctl` is readable.
 - `probe` returns `success = false` when resolution fails or all TCP attempts
@@ -80,12 +80,13 @@ collection.
   when there are no records (for example NXDOMAIN).
 - Linux, Windows 10+ and macOS are implemented platforms; other targets return
   explicit unsupported errors that snapshot assembly turns into notes.
-- Windows collectors run one bounded, read-only `powershell.exe` process per
-  collector, so a full snapshot takes several seconds. They read
+- Windows collectors call native Win32 APIs (IP Helper, WLAN, COM firewall,
+  Toolhelp and the registry) through `platform/windows/ffi`; they spawn no
+  external commands, so snapshots complete in milliseconds. They read
   `%SystemRoot%\System32\drivers\etc\hosts` for host entries. Neighbor states
   are lowercased and synthetic multicast/broadcast entries are skipped. Wireless
-  signal values are `netsh` link-quality percentages and SSID/channel depend on
-  adapter/profile data or recognized English/Spanish `netsh` labels.
+  signal values are WLAN link-quality percentages; SSID and channel come from
+  `WlanQueryInterface` when connected.
 - macOS collection runs bounded, read-only system utilities by absolute path
   (`ifconfig`, `netstat`, `scutil`, `arp`, `ndp`, `networksetup`, `ipconfig`,
   `pfctl`, `socketfilterfw`) and reads `/etc/hosts` with a `/etc/resolv.conf`

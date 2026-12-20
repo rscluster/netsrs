@@ -23,18 +23,29 @@ All notable changes to `netsrs` are documented in this file.
 - Live macOS collector test under `tests/macos.rs`.
 - Windows 10+ platform backend under `src/platform/windows/` split by concern
   (`interfaces`, `routes`, `neighbors`, `sockets`, `dns`, `traffic`, `firewall`,
-  `wireless`, plus `command.rs`): bounded, read-only PowerShell queries to the
-  NetAdapter, NetTCPIP, DnsClient and NetSecurity CIM cmdlets and the hosts file
-  from `%SystemRoot%\System32\drivers\etc\hosts`.
-- Pure PowerShell JSON parsers under `src/parse/windows/` (`json`, `interfaces`,
+  `wireless`), with all bindings and `unsafe` isolated in
+  `src/platform/windows/ffi/`: native Win32 calls to IP Helper
+  (`GetAdaptersAddresses`, `GetIpForwardTable2`, `GetIpInterfaceEntry`,
+  `GetIpNetTable2`, `GetExtendedTcpTable`, `GetExtendedUdpTable`,
+  `GetIfTable2`), WLAN (`WlanOpenHandle`, `WlanEnumInterfaces`,
+  `WlanQueryInterface`), COM firewall (`INetFwPolicy2`), Toolhelp process
+  snapshots, registry DNS search suffixes and the hosts file from
+  `%SystemRoot%\System32\drivers\etc\hosts`.
+- Pure Windows JSON parsers under `src/parse/windows/` (`json`, `interfaces`,
   `routes`, `neighbors`, `sockets`, `dns`, `traffic`, `firewall`, `wireless`)
-  with cross-platform unit tests.
+  retained with cross-platform unit tests.
 - `FirewallBackend::WindowsFirewall` (`windows-firewall`) for Windows Defender
   Firewall profiles and rules.
 - Live Windows collector test under `tests/windows.rs`.
 
 ### Changed
 
+- Windows collectors no longer spawn `powershell.exe`: snapshots gather native
+  data directly in milliseconds, and the review resolver source label is
+  `GetAdaptersAddresses`.
+- Crate lint changed from `#![forbid(unsafe_code)]` to `#![deny(unsafe_code)]`
+  with `unsafe` allowed only inside `platform/windows/ffi/`; no external
+  dependencies are added.
 - Review diagnostics use a platform-provided resolver source label instead of
   hardcoding `/etc/resolv.conf` (`scutil --dns` on macOS); neighbor state
   matching is case-insensitive.

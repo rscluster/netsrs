@@ -12,7 +12,8 @@ summary/report builders, bounded TCP probes and a std-only DNS wire client.
 | `xfetch-layers/net` | Layer protocol, CLI flags, progressive help, JSON/text rendering |
 
 `netsrs` never depends on xfetch or on the layer crate. It has no external
-crate dependencies and forbids unsafe code.
+crate dependencies and denies unsafe code outside the isolated
+`platform/windows/ffi` module.
 
 ## Module map
 
@@ -20,7 +21,7 @@ crate dependencies and forbids unsafe code.
 - `model`: interfaces, routes, neighbors, sockets, DNS, traffic, firewall,
   wireless, diagnostics, review scope and snapshot.
 - `parse`: pure parsers for procfs, `/etc`, `ip`/`iw` output, firewall text,
-  Windows PowerShell JSON and macOS utility text (`ifconfig`, `netstat`,
+  Windows JSON fixtures and macOS utility text (`ifconfig`, `netstat`,
   `scutil`, `arp`, `ndp`, `pfctl`, `socketfilterfw`, `ipconfig`).
 - `platform`: per-OS collectors (`linux/`, `windows/`, `macos/`, `unsupported`).
 - `review`: listener, configuration and hygiene rules.
@@ -31,11 +32,14 @@ crate dependencies and forbids unsafe code.
 ## Platform policy
 
 Linux is implemented with procfs/sysfs, `/etc` and bounded calls to `ip`, `iw`,
-`nft` and `iptables-save`. Windows 10+ is implemented with bounded, read-only
-`powershell.exe` queries to the NetAdapter, NetTCPIP, DnsClient and NetSecurity
-CIM cmdlets (plus `netsh wlan show interfaces` for wireless details) and parses
-their JSON with pure parsers. macOS is implemented with bounded, read-only calls
-to `ifconfig`, `netstat`, `scutil`, `arp`, `ndp`, `networksetup`, `ipconfig`,
-`pfctl` and `socketfilterfw`, plus `/etc/hosts` and a `/etc/resolv.conf` DNS
-fallback, parsed by pure parsers under `src/parse/macos/`. Other targets expose
-explicit unsupported errors so callers collect notes and degrade gracefully.
+`nft` and `iptables-save`. Windows 10+ is implemented with direct Win32 API
+calls through the isolated `platform/windows/ffi` module: IP Helper
+(`GetAdaptersAddresses`, `GetIpForwardTable2`, `GetIpNetTable2`,
+`GetExtendedTcpTable`, `GetExtendedUdpTable`, `GetIfTable2`), WLAN
+(`WlanOpenHandle`, `WlanEnumInterfaces`, `WlanQueryInterface`), COM
+(`INetFwPolicy2`), Toolhelp process snapshots and the registry for DNS search
+suffixes. macOS is implemented with bounded, read-only calls to `ifconfig`,
+`netstat`, `scutil`, `arp`, `ndp`, `networksetup`, `ipconfig`, `pfctl` and
+`socketfilterfw`, plus `/etc/hosts` and a `/etc/resolv.conf` DNS fallback,
+parsed by pure parsers under `src/parse/macos/`. Other targets expose explicit
+unsupported errors so callers collect notes and degrade gracefully.

@@ -1,11 +1,11 @@
 // Copyright (C) 2026 x@xscriptor.com
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Windows collectors backed by bounded, read-only PowerShell queries to the
-//! NetAdapter, NetTCPIP, DnsClient and NetSecurity CIM cmdlets.
+//! Windows collectors backed by native Win32 APIs (IP Helper, WLAN, COM
+//! firewall and Toolhelp) through the isolated `ffi` submodule.
 
-pub mod command;
 pub mod dns;
+mod ffi;
 pub mod firewall;
 pub mod interfaces;
 pub mod neighbors;
@@ -24,5 +24,5 @@ pub(crate) use traffic::traffic;
 pub(crate) use wireless::wireless;
 
 pub(crate) fn resolver_source() -> &'static str {
-    "Get-DnsClientServerAddress"
+    "GetAdaptersAddresses"
 }
